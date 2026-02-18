@@ -142,6 +142,13 @@ The following properties can be configured:
 				<br><b>Default value:</b> <code>false</code>
 			</td>
 		</tr>
+    <tr>
+      <td><code>showCount</code></td>
+      <td>Wheter to show the count of cards in the list and the number of the currently displayed card.<br>
+        <br><b>Possible values:</b> <code>true</code> or <code>false</code>
+        <br><b>Default value:</b> <code>false</code>
+      </td>
+    </tr>
 	</tbody>
 </table>
 
