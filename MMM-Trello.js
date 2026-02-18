@@ -24,6 +24,7 @@ Module.register("MMM-Trello", {
         showChecklists: true,
         showChecklistTitle: false,
         wholeList: false,
+        showCount: false,
         isCompleted: false
     },
 
@@ -134,7 +135,11 @@ Module.register("MMM-Trello", {
 
                         content = "";
                         if (this.config.showTitle) {
-                            content = this.listContent[card].name;
+                            let count = "";
+                            if (!this.config.wholeList && this.config.showCount) {
+                              count = `(${card + 1}/${this.listContent.length}) `;
+                            }
+                            content = count + this.listContent[card].name; // new bit
                         }
 
                         if (this.config.showDueDate && this.listContent[card].due) {
