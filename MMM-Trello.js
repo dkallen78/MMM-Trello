@@ -25,6 +25,7 @@ Module.register("MMM-Trello", {
         showChecklistTitle: false,
         wholeList: false,
         showCount: false,
+        showLabels: false,
         isCompleted: false
     },
 
@@ -130,16 +131,23 @@ Module.register("MMM-Trello", {
                 }
                 for (card = startat; card <= endat; card++) {
                     if (this.config.showTitle || this.config.showDueDate) {
-                        var name = document.createElement("div");
+                        let name = document.createElement("div");
                         name.className = "medium light " + (this.config.isCompleted ? "is-completed" : "bright");
 
                         content = "";
                         if (this.config.showTitle) {
                             let count = "";
+                            let labels = "";
+                            if (this.config.showLabels && (this.listContent[card].labels.length > 0)) {
+                              for (let i = 0; i < this.listContent[card].labels.length; i++) {
+                                labels += `<span class="label">${this.listContent[card].labels[i].name}</span> `;
+                              }
+                              labels += "<br>";
+                            }
                             if (!this.config.wholeList && this.config.showCount) {
                               count = `(${card + 1}/${this.listContent.length}) `;
                             }
-                            content = count + this.listContent[card].name; // new bit
+                            content = labels + count + this.listContent[card].name; // new bit
                         }
 
                         if (this.config.showDueDate && this.listContent[card].due) {
@@ -163,7 +171,7 @@ Module.register("MMM-Trello", {
 
                         if (this.config.showLineBreaks) {
                             var lines = content.split('\n');
-                            for (var i in lines) {
+                            for (let i in lines) {
                                 var lineElement = document.createElement("div");
                                 lineElement.innerHTML = lines[i];
                                 desc.appendChild(lineElement);
