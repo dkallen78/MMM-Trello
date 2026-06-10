@@ -144,9 +144,30 @@ The following properties can be configured:
 		</tr>
     <tr>
       <td><code>showCount</code></td>
-      <td>Wheter to show the count of cards in the list and the number of the currently displayed card.<br>
+      <td>Whether to show the count of cards in the list and the number of the currently displayed card.<br>
         <br><b>Possible values:</b> <code>true</code> or <code>false</code>
         <br><b>Default value:</b> <code>false</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>showLabels</code></td>
+      <td>Whether to show the card's labels above its title.<br>
+        <br><b>Possible values:</b> <code>true</code> or <code>false</code>
+        <br><b>Default value:</b> <code>false</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>filterByLabel</code></td>
+      <td>Whether to filter the displayed cards by their label.<br>
+        <br><b>Possible values:</b> <code>true</code> or <code>false</code>
+        <br><b>Default value:</b> <code>false</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>filterLabel</code></td>
+      <td>The label filtered cards must have to be displayed.<br>
+        <br><b>Possible values:</b> any <code>string</code>
+        <br><b>Default value:</b> <code>""</code>
       </td>
     </tr>
 	</tbody>
