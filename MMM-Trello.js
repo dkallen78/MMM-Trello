@@ -26,6 +26,8 @@ Module.register("MMM-Trello", {
         wholeList: false,
         showCount: false,
         showLabels: false,
+        filterByLabel: false,
+        filterLabel: "",
         isCompleted: false
     },
 
@@ -113,94 +115,97 @@ Module.register("MMM-Trello", {
 
     // Override dom generator.
     getDom: function () {
-        var wrapper = document.createElement("div");
+      var wrapper = document.createElement("div");
 
-        if (this.activeItem >= this.listContent.length) {
-            this.activeItem = 0;
-        }
+      if (this.activeItem >= this.listContent.length) {
+        this.activeItem = 0;
+      }
 
-        if (this.loaded) {
-            if (this.listContent.length === 0) {
-                wrapper.innerHTML = this.translate("NO_CARDS");
-                wrapper.className = "small dimmed";
-            } else {
-                var content, card, startat = 0, endat = this.listContent.length - 1;
-                if (!this.config.wholeList) {
-                    startat = this.activeItem;
-                    endat = this.activeItem;
-                }
-                for (card = startat; card <= endat; card++) {
-                    if (this.config.showTitle || this.config.showDueDate) {
-                        let name = document.createElement("div");
-                        name.className = "medium light " + (this.config.isCompleted ? "is-completed" : "bright");
-
-                        content = "";
-                        if (this.config.showTitle) {
-                            let count = "";
-                            let labels = "";
-                            if (this.config.showLabels && (this.listContent[card].labels.length > 0)) {
-                              for (let i = 0; i < this.listContent[card].labels.length; i++) {
-                                labels += `<span class="label">${this.listContent[card].labels[i].name}</span> `;
-                              }
-                              labels += "<br>";
-                            }
-                            if (!this.config.wholeList && this.config.showCount) {
-                              count = `(${card + 1}/${this.listContent.length}) `;
-                            }
-                            content = labels + count + this.listContent[card].name; // new bit
-                        }
-
-                        if (this.config.showDueDate && this.listContent[card].due) {
-                            if (this.config.showTitle) {
-                                content += " (" + moment(this.listContent[card].due).fromNow() + ")";
-                            }
-                            else {
-                                content += moment(this.listContent[card].due).fromNow() + ":";
-                            }
-                        }
-
-                        name.innerHTML = content;
-
-                        wrapper.appendChild(name);
-                    }
-                    if(this.config.showDescription){
-                        var desc = document.createElement("div");
-                        desc.className = "small light " + (this.config.isCompleted ? "is-completed dimmed" : "");
-
-                        content = this.listContent[card].desc;
-
-                        if (this.config.showLineBreaks) {
-                            var lines = content.split('\n');
-                            for (let i in lines) {
-                                var lineElement = document.createElement("div");
-                                lineElement.innerHTML = lines[i];
-                                desc.appendChild(lineElement);
-                            }
-                        }
-                        else {
-                            desc.innerHTML = content;
-                        }
-                        wrapper.appendChild(desc);
-                    }
-                    if (this.config.showChecklists) {
-                        var checklistWrapper = document.createElement("div");
-                        checklistWrapper.className = "checklist-wrapper";
-                        this.getChecklistDom(checklistWrapper, card);
-                        wrapper.appendChild(checklistWrapper);
-                    }
-                }
-            }
+      if (this.loaded) {
+        if (this.listContent.length === 0) {
+          wrapper.innerHTML = this.translate("NO_CARDS");
+          wrapper.className = "small dimmed";
         } else {
-            if (this.error) {
-                wrapper.innerHTML = "Please check your config file, an error occured: " + this.errorMessage;
-                wrapper.className = "xsmall dimmed";
-            } else {
-                wrapper.innerHTML = "<span class='small fa fa-refresh fa-spin fa-fw'></span>";
-                wrapper.className = "small dimmed";
-            }
-        }
+          if (this.config.filterByLabel) {
+            this.listContent = this.listContent.filter((tCard) => tCard.labels.some((tLabel) => tLabel === this.config.filterLabel));
+          }
+          var content, card, startat = 0, endat = this.listContent.length - 1;
+          if (!this.config.wholeList) {
+              startat = this.activeItem;
+              endat = this.activeItem;
+          }
+          for (card = startat; card <= endat; card++) {
+            if (this.config.showTitle || this.config.showDueDate) {
+              var name = document.createElement("div");
+              name.className = "medium light " + (this.config.isCompleted ? "is-completed" : "bright");
 
-        return wrapper;
+              content = "";
+              if (this.config.showTitle) {
+                let count = "";
+                let labels = "";
+                if (this.config.showLabels && (this.listContent[card].labels.length > 0)) {
+                  for (let i = 0; i < this.listContent[card].labels.length; i++) {
+                    labels += `<span class="label">${this.listContent[card].labels[i].name}</span> `;
+                  }
+                  labels += "<br>";
+                }
+                if (!this.config.wholeList && this.config.showCount) {
+                  count = `(${card + 1}/${this.listContent.length}) `;
+                }
+                content = labels + count + this.listContent[card].name; // new bits
+              }
+
+              if (this.config.showDueDate && this.listContent[card].due) {
+                if (this.config.showTitle) {
+                  content += " (" + moment(this.listContent[card].due).fromNow() + ")";
+                }
+                else {
+                  content += moment(this.listContent[card].due).fromNow() + ":";
+                }
+              }
+
+              name.innerHTML = content;
+
+              wrapper.appendChild(name);
+            }
+            if(this.config.showDescription){
+              var desc = document.createElement("div");
+              desc.className = "small light " + (this.config.isCompleted ? "is-completed dimmed" : "");
+
+              content = this.listContent[card].desc;
+
+              if (this.config.showLineBreaks) {
+                var lines = content.split('\n');
+                for (let i in lines) {
+                  var lineElement = document.createElement("div");
+                  lineElement.innerHTML = lines[i];
+                  desc.appendChild(lineElement);
+                }
+              }
+              else {
+                desc.innerHTML = content;
+              }
+              wrapper.appendChild(desc);
+            }
+            if (this.config.showChecklists) {
+              var checklistWrapper = document.createElement("div");
+              checklistWrapper.className = "checklist-wrapper";
+              this.getChecklistDom(checklistWrapper, card);
+              wrapper.appendChild(checklistWrapper);
+            }
+          }
+        }
+      } else {
+        if (this.error) {
+          wrapper.innerHTML = "Please check your config file, an error occured: " + this.errorMessage;
+          wrapper.className = "xsmall dimmed";
+        } else {
+          wrapper.innerHTML = "<span class='small fa fa-refresh fa-spin fa-fw'></span>";
+          wrapper.className = "small dimmed";
+        }
+      }
+
+      return wrapper;
     },
 
     /* getChecklistDom()
