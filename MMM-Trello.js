@@ -127,12 +127,12 @@ Module.register("MMM-Trello", {
           wrapper.className = "small dimmed";
         } else {
           if (this.config.filterByLabel) {
-            this.listContent = this.listContent.filter((tCard) => tCard.labels.some((tLabel) => tLabel === this.config.filterLabel));
+            this.listContent = this.listContent.filter((tCard) => tCard.labels.some((tLabel) => tLabel.name === this.config.filterLabel));
           }
           var content, card, startat = 0, endat = this.listContent.length - 1;
           if (!this.config.wholeList) {
-              startat = this.activeItem;
-              endat = this.activeItem;
+            startat = this.activeItem;
+            endat = this.activeItem;
           }
           for (card = startat; card <= endat; card++) {
             if (this.config.showTitle || this.config.showDueDate) {
